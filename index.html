@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Fishing Simulation Game</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #87CEEB, #98FB98);
+    color: #333;
+    padding: 20px;
+}
+h1 {
+    font-size: 48px;
+    color: #2E8B57;
+    text-align: center;
+    text-shadow: 2px 2px #FFF;
+}
+h2 {
+    font-size: 32px;
+    color: #4682B4;
+    border-bottom: 3px solid #4682B4;
+    padding-bottom: 10px;
+}
+.info-box {
+    background: #FFF;
+    border: 2px solid #4682B4;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 10px 0;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    font-size: 24px;
+}
+input[type="range"] {
+    width: 400px;
+    height: 20px;
+    background: linear-gradient(to right, #4CAF50, #FFC107, #F44336);
+    border-radius: 10px;
+    outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    background: #2196F3;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+input[type="range"]::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+    background: #2196F3;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+#animationArea {
+    background: #E0F6FF;
+    border: 3px solid #4682B4;
+    border-radius: 10px;
+}
+#message {
+    font-size: 28px;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+<h1>Fishing Simulation Game</h1>
+
+
+
+<h2>Simulation</h2>
+<div id="animationArea" style="position: relative; height: 200px; overflow: hidden; border: 1px solid #ccc;"></div>
+<div class="info-box">
+    <p>Year: <span id="year">1</span></p>
+    <p>Current fish population: <span id="population">3000</span></p>
+    <p>Total caught: <span id="totalCaught">0</span></p>
+    <p>Fishers per year: <input type="range" id="fishersSlider" min="1" max="20" value="7" oninput="updateFishers()"> <span id="fishersValue">7</span></p>
+</div>
+<div class="info-box">
+    <p id="message">Press Enter to progress to the next year.</p>
+</div>
+<script>
+let fish = 3000;
+let totalCaught = 0;
+let year = 1;
+let fishers = 7;
+
+let baseGrowth = 2105;
+let penalty = 200;
+let fishedPer = 100;
+
+function updateFishers() {
+    let sliderValue = parseInt(document.getElementById('fishersSlider').value);
+    fishers = sliderValue;
+    document.getElementById('fishersValue').textContent = fishers;
+}
+
+
+
+
+
+function updateParams() {
+    document.getElementById('gainAValue').textContent = document.getElementById('gainASlider').value;
+    document.getElementById('gainBValue').textContent = document.getElementById('gainBSlider').value;
+    document.getElementById('fishedAValue').textContent = document.getElementById('fishedASlider').value;
+    document.getElementById('fishedBValue').textContent = document.getElementById('fishedBSlider').value;
+    drawGraphs();
+}
+
+function drawGraphs() {
+    const gainA = parseFloat(document.getElementById('gainASlider').value);
+    const gainB = parseFloat(document.getElementById('gainBSlider').value);
+    const fishedA = parseFloat(document.getElementById('fishedASlider').value);
+    const fishedB = parseFloat(document.getElementById('fishedBSlider').value);
+
+    // Gain graph
+    const gainCanvas = document.getElementById('gainCanvas');
+    const gainCtx = gainCanvas.getContext('2d');
+    gainCtx.clearRect(0, 0, gainCanvas.width, gainCanvas.height);
+    gainCtx.beginPath();
+    gainCtx.moveTo(0, gainCanvas.height);
+    for (let x = 1000; x <= 10000; x += 100) {
+        let y = gainA / (gainB * (10000 - x));
+        y = -y + 200;
+        const canvasX = ((x - 1000) / 9000) * gainCanvas.width;
+        const canvasY = gainCanvas.height - (y / 100) * gainCanvas.height;
+        gainCtx.lineTo(canvasX, canvasY);
+    }
+    gainCtx.stroke();
+    gainCtx.fillText("1000", ((1000 - 1000) / 9000) * gainCanvas.width, gainCanvas.height - 25);
+    gainCtx.fillText("5000", ((5000 - 1000) / 9000) * gainCanvas.width, gainCanvas.height - 25);
+    gainCtx.fillText("10000", ((10000 - 1000) / 9000) * gainCanvas.width, gainCanvas.height - 25);
+    gainCtx.fillText("Fish Population", gainCanvas.width / 2 - 50, gainCanvas.height - 10);
+    gainCtx.fillText("Gain", 10, gainCanvas.height / 2);
+
+    // Fished graph
+    const fishedCanvas = document.getElementById('fishedCanvas');
+    const fishedCtx = fishedCanvas.getContext('2d');
+    fishedCtx.clearRect(0, 0, fishedCanvas.width, fishedCanvas.height);
+    fishedCtx.beginPath();
+    fishedCtx.moveTo(0, fishedCanvas.height);
+    for (let x = 3000; x <= 10000; x += 100) {
+        let y = fishedA / (fishedB * (x - 1000));
+        y = -y + 200;
+        const canvasX = ((x - 3000) / 7000) * fishedCanvas.width;
+        const canvasY = fishedCanvas.height - (y / 100) * fishedCanvas.height;
+        fishedCtx.lineTo(canvasX, canvasY);
+    }
+    fishedCtx.stroke();
+    fishedCtx.fillText("3000", ((3000 - 3000) / 7000) * fishedCanvas.width, fishedCanvas.height - 25);
+    fishedCtx.fillText("6000", ((6000 - 3000) / 7000) * fishedCanvas.width, fishedCanvas.height - 25);
+    fishedCtx.fillText("10000", ((10000 - 3000) / 7000) * fishedCanvas.width, fishedCanvas.height - 25);
+    fishedCtx.fillText("Fish Population", fishedCanvas.width / 2 - 50, fishedCanvas.height - 10);
+    fishedCtx.fillText("Fished", 10, fishedCanvas.height / 2);
+}
+
+function progressYear() {
+    if (fish <= 1000) {
+        document.getElementById('message').innerHTML = '<div style="font-size: 50px; color: red; text-align: center; font-weight: bold;">GAME OVER</div><div style="text-align: center;">Fish population too low.</div>';
+        return;
+    }
+    let net;
+    if (fishers <= 13) {
+        net = 2333 - (fishers - 1) * 194;
+    } else {
+        net = - (fishers - 13) * 95;
+    }
+    const growth = fishers * fishedPer + net;
+    const fished = fishers * fishedPer;
+    fish += growth - fished;
+    totalCaught += fished;
+    fish = Math.max(fish, 1000);
+    document.getElementById('population').textContent = Math.round(fish);
+    document.getElementById('totalCaught').textContent = Math.round(totalCaught);
+    document.getElementById('year').textContent = year;
+    // Animate fish for every 100 caught
+    const prevMilestone = Math.floor((totalCaught - fished) / 100);
+    const newMilestone = Math.floor(totalCaught / 100);
+    for (let i = prevMilestone + 1; i <= newMilestone; i++) {
+        const fishElement = document.createElement('div');
+        fishElement.textContent = '🐟';
+        fishElement.style.position = 'absolute';
+        fishElement.style.fontSize = '20px';
+        let left = Math.random() * 400; // 0 to 400
+        fishElement.style.left = left + 'px';
+        fishElement.style.top = '0px';
+        document.getElementById('animationArea').appendChild(fishElement);
+        // Find target top for stacking
+        const existing = Array.from(document.querySelectorAll('#animationArea > div')).filter(el => el !== fishElement && Math.abs(parseInt(el.style.left) - left) < 25);
+        let targetTop = 180;
+        if (existing.length > 0) {
+            const tops = existing.map(el => parseInt(el.style.top));
+            const minTop = Math.min(...tops); // lowest top is highest position
+            targetTop = minTop - 20;
+        }
+        fishElement.style.top = targetTop + 'px';
+    }
+
+    document.getElementById('message').textContent = `Year ${year}: Growth ${Math.round(growth)}, Fished ${Math.round(fished)}, new population ${Math.round(fish)}. Press Enter for next year.`;
+    year++;
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        progressYear();
+    }
+});
+
+
+</script>
+</body>
+</html>
